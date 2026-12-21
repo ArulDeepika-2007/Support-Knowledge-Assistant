@@ -1,0 +1,11 @@
+test_id,query,expected_intent
+T01,"I forgot my password and need to reset it.",Password Reset
+T02,"Where is my order? Can I get a tracking number?",Order Tracking
+T03,"My item arrived damaged and I want a refund.",Refund Request
+T04,"My account is locked and I cannot sign in.",Account Access
+T05,"My credit card was declined at checkout.",Payment Issue
+T06,"How can I talk to a human support agent?",Contact Support
+T07,"My password reset link expired, please send another.",Password Reset
+T08,"Has my package shipped yet? When will it arrive?",Order Tracking
+T09,"I saw a double charge on my latest invoice.",Payment Issue
+T10,"What are your holiday store hours in December?",Unknown Intent
