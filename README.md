@@ -1,79 +1,184 @@
 # Support Knowledge Assistant (Simulated)
 
-A beginner-friendly, Python-based customer support assistant that classifies user queries into six predefined support intents using keyword matching and displays simulated predefined responses. When no keywords match, it returns an **Unknown Intent** fallback response.
+A beginner-friendly, Python-based customer support assistant developed across **Task 1 (Intent Classification)** and **Task 2 (Knowledge Base Integration)** using only the Python Standard Library.
 
-> **Disclaimer:** All company names (`Northstar Goods`), order IDs (`NS-10482`), URLs (`*.northstargoods.example`), email addresses, phone numbers, and test queries in this project are **original simulated sample data**. The application operates completely offline and does not connect to any external services, APIs, or real customer databases.
-
----
-
-## Supported Intents
-
-1. **Password Reset** — Forgotten passwords, reset links, changing or updating a password.
-2. **Order Tracking** — Package delivery status, tracking numbers, shipping progress.
-3. **Refund Request** — Returns, damaged/defective items, reimbursements, order cancellations.
-4. **Account Access** — Locked accounts, sign-in trouble, two-factor authentication (2FA), suspended profiles.
-5. **Payment Issue** — Declined cards, double/duplicate charges, checkout failures, billing invoices.
-6. **Contact Support** — Speaking to a human agent, customer service phone/email/chat details.
-7. **Unknown Intent (Fallback)** — Returned when a query is empty or matches none of the predefined keywords.
+- **Task 1** classifies user queries into six predefined support intents (plus `Unknown Intent`) using keyword/phrase scoring and displays simulated *Northstar Goods* guidance.
+- **Task 2** integrates a local SWYNEX synthetic knowledge base (`data/practice-data.csv`) via `knowledge_base.py` and `handle_kb_query()` to retrieve matching reference records, constrain answers strictly to retrieved `reference_answer` evidence, cite matching `case_id` values, and explicitly abstain when verified evidence is unavailable or restricted.
 
 ---
 
-## Project Structure
+## 1. Synthetic Data & Privacy Notice
 
-- `support_assistant.py` — Core keyword classification logic, simulated knowledge base (`INTENT_DATA`), `Unknown Intent` fallback, and interactive command-line interface (CLI).
-- `test_cases.csv` — CSV file containing 10 original simulated test queries (`test_id`, `query`, `expected_intent`).
-- `run_tests.py` — Automated validation script that executes `test_cases.csv` against `support_assistant.py` and prints a pass/fail summary.
-- `README.md` — Project documentation including assumptions, design decisions, validation method, and limitations.
+- All Task 1 entities (*Northstar Goods*, `NS-10482`, `*.northstargoods.example`, `support@northstargoods.example`, `+1 (555) 014-8920`) and all Task 2 SWYNEX dataset records (`CASE-0001` through `CASE-0024`) are **synthetic / fictional practice data**.
+- This project runs completely offline using local files. It does **not** use `.env` secrets, passwords, API keys, external APIs, or real customer databases.
 
 ---
 
-## How to Run
+## 2. Project Structure
 
-### Requirements
-- Python 3.9+ (uses only the Python Standard Library: `re`, `csv`, `sys`, `pathlib` — no third-party packages required).
-
-### 1. Run the Interactive Assistant
-```bash
-python support_assistant.py
+```text
+Week1_Portfolio/
+├── data/
+│   ├── data-dictionary (1).csv   # SWYNEX schema guide (5 fields)
+│   ├── mock-input.json           # JSON mirror of the 24 synthetic cases
+│   ├── practice-data.csv         # Primary Task 2 CSV knowledge base (24 rows)
+│   └── validation-template.csv   # Task 2 validation template (T01-T03)
+├── support_assistant.py          # Task 1 CLI/classifier + Task 2 handle_kb_query() entry point
+├── knowledge_base.py             # Task 2 KB loader, retriever, and grounded responder
+├── run_tests.py                  # Task 1 automated regression test runner
+├── test_cases.csv                # Task 1 synthetic test queries (10 cases)
+├── test_knowledge_base.py        # Task 2 unit test suite for knowledge_base.py (10 tests)
+├── run_task2_validation.py       # Task 2 consistency, scenario, and error-handling validator
+├── task2_validation_results.csv  # Generated Task 2 observed validation results
+├── validation_report.md          # Task 1 validation report
+└── README.md                     # Project documentation
 ```
-Type any customer support question at the `You:` prompt, or type `quit` / `exit` to stop.
-
-### 2. Run the Validation Suite
-```bash
-python run_tests.py
-```
-This reads `test_cases.csv`, classifies all 10 test cases, checks that the predicted intent and response match expectations, and reports overall accuracy.
 
 ---
 
-## Project Documentation
+## 3. Task 1 Functionality & Existing Test Results
 
-### 1. Assumptions
-- **English-language input:** User queries are assumed to be written in English without heavy slang or severe misspellings.
-- **Single-intent queries:** Each user message is assumed to express one primary customer support need at a time.
-- **Simulated environment:** All responses represent static guidance for a fictional store (*Northstar Goods*) rather than live account lookups, ticket creation, or payment processing.
-- **Standard library only:** Target users and learners can run the project immediately with standard Python without installing external NLP or ML libraries.
+### Supported Intents (`support_assistant.py`)
+Task 1 classifies queries using `normalize_text()`, `score_intent()`, `classify_intent()`, `get_response()`, and `handle_query()` across six intents (plus `Unknown Intent`):
+1. **Password Reset**
+2. **Order Tracking**
+3. **Refund Request**
+4. **Account Access**
+5. **Payment Issue**
+6. **Contact Support**
+7. **Unknown Intent** (fallback when no keywords match)
 
-### 2. Design Decisions
-- **Keyword and phrase scoring over binary matching:** Instead of stopping at the first keyword found, `score_intent()` evaluates all six intents and accumulates points for every matching keyword/phrase. Single-word matches earn `1` point, while multi-word phrases (such as `"forgot my password"`, `"credit card"`, or `"double charge"`) earn `2` points because multi-word phrases carry stronger intent signal.
-- **Word-boundary matching (`\b...\b`):** Using regular expression word boundaries prevents false-positive substring matches (for example, `"pay"` matching `"display"` or `"card"` matching `"discard"`).
-- **Input normalization (`normalize_text`):** Queries are lowercased, stripped of punctuation (preserving hyphens for terms like `two-factor`), and normalized to single spaces before matching.
-- **Deterministic tie-breaking (`INTENT_PRIORITY`):** If two intents achieve the exact same score, intents are evaluated in an explicit priority order (`Password Reset`, `Refund Request`, `Order Tracking`, `Payment Issue`, `Account Access`, `Contact Support`) so specific actionable intents take precedence over general `"Contact Support"` phrasing.
-- **Data-driven knowledge base (`INTENT_DATA`):** Keywords and responses are stored in a centralized Python dictionary, making it easy for beginners to add new keywords, edit responses, or introduce new intents without rewriting classification logic.
+### Task 1 Regression Test Results
+Executed via `python run_tests.py` against `test_cases.csv` (`T01`–`T10`):
+- **Total test cases:** 10
+- **Passed / Failed:** 10 passed, 0 failed
+- **Accuracy:** `100.0%` (exit code `0`)
 
-### 3. Validation Method
-- **Test dataset (`test_cases.csv`):** A separate CSV file holds 10 original simulated test cases spanning all six supported intents plus `Unknown Intent`.
-- **Automated test runner (`run_tests.py`):**
-  1. Loads every row from `test_cases.csv` using Python's `csv.DictReader`.
-  2. Calls `handle_query(query)` to get `(predicted_intent, response)`.
-  3. Verifies two conditions for each test case:
-     - `predicted_intent == expected_intent`
-     - A non-empty predefined response is returned (and includes the expected intent header).
-  4. Prints per-case `[PASS]` / `[FAIL]` results, calculates total accuracy percentage, and returns exit code `0` if all 10 cases pass (or `1` on any failure).
-- **Manual interactive verification:** Running `support_assistant.py` directly validates the interactive CLI loop, `Unknown Intent` handling, and clean exit (`quit`/`exit`).
+---
 
-### 4. Limitations
-- **No typo or synonym tolerance:** Keyword matching requires exact normalized words or phrases. Misspellings (e.g., `"pasword"`) or unlisted synonyms (e.g., `"parcel"` instead of `"package"`) will not match unless explicitly added to `INTENT_DATA`.
-- **No semantic or contextual understanding:** Keyword rules cannot understand negation (e.g., `"I do NOT want a refund, just tracking"`) or multi-turn conversation history.
-- **Single-intent output:** If a user combines two distinct requests in one sentence (e.g., `"Reset my password and track my order"`), the classifier returns only the single highest-scoring intent.
-- **Static simulated responses:** Because there is no backend database or external API integration, the assistant cannot check real order numbers, verify identity, or process actual refunds.
+## 4. Task 2 Architecture & SWYNEX Data Files
+
+### SWYNEX Data Files (`data/`)
+| File | Format | Purpose |
+| :--- | :--- | :--- |
+| `data/data-dictionary (1).csv` | CSV | Defines the 5 required fields (`case_id`, `intent`, `question`, `reference_answer`, `expected_action`) and specifies preserving `case_id` as text and treating values as fictional practice data. |
+| `data/practice-data.csv` | CSV | Primary knowledge base containing 24 synthetic rows (`CASE-0001`–`CASE-0024`) covering `password reset`, `billing question`, and `unknown request`. |
+| `data/mock-input.json` | JSON | JSON array of the same 24 synthetic cases (`CASE-0001`–`CASE-0024`), used by `run_task2_validation.py` to verify CSV/JSON data consistency. |
+| `data/validation-template.csv` | CSV | Defines the 3 required Task 2 validation scenarios (`T01` Normal input, `T02` Missing or empty input, `T03` Constraint violation) and output columns (`test_id,test_case,expected,observed,pass_fail,evidence`). |
+
+### Task 2 Modules & Integration
+- **`knowledge_base.py`**:
+  - Loads `data/practice-data.csv` with `load_knowledge_base()`, validates all 5 required columns (`validate_columns()`) and `expected_action` values, and preserves `case_id` strictly as a string.
+  - Retrieves matching records and returns a `GroundedResponse` containing `action`, `answer`, `score`, `case_id`, `matching_case_ids`, `intent`, `matched_question`, `reference_answer`, `expected_action`, and `reason`.
+- **`support_assistant.py`**:
+  - Preserves all Task 1 constants and functions unchanged.
+  - Adds `handle_kb_query()`, `format_kb_response()`, and `run_kb_interactive_cli()` (`--kb` flag) as a separate Task 2 entry point, returning a safe `abstain` `GroundedResponse` if the KB file is missing or invalid (`FileNotFoundError`, `ValueError`, `OSError`).
+
+---
+
+## 5. How Evidence-Based Retrieval Works
+
+1. **Input Guard & Normalization (`normalize_text`):**
+   - Empty, whitespace-only, or non-string queries are rejected immediately before retrieval and routed to `abstain`.
+   - Valid queries are lowercased, stripped of punctuation (preserving hyphens), and collapsed to single spaces.
+2. **Stopword Filtering (`extract_content_tokens`):**
+   - Common function/question words (`STOPWORDS`, such as `how`, `do`, `i`, `can`, `you`, `the`) are removed so generic phrasing does not create false-positive overlaps.
+3. **Similarity Scoring (`score_record`):**
+   - An exact normalized match against `record.question` scores `1.0`.
+   - Otherwise, the score is the maximum of:
+     - Jaccard similarity on `question` content tokens,
+     - Jaccard similarity on `intent` content tokens weighted by `0.85`, and
+     - Jaccard similarity on combined `question | intent` content tokens.
+4. **Threshold & Provenance (`retrieve_best_match`):**
+   - A minimum similarity threshold of `DEFAULT_MIN_SCORE = 0.50` is enforced.
+   - If no record meets `0.50`, retrieval returns `None` and the assistant abstains.
+   - When records tie at the top score (because `practice-data.csv` repeats 3 base cases across 24 rows), the first matching `case_id` is selected deterministically and all identical tied IDs are preserved in `matching_case_ids`.
+
+---
+
+## 6. Supported Actions (`answer`, `route to support`, `abstain`)
+
+`answer_query()` strictly enforces the matched record's `expected_action` and never invents text or uses Task 1 hardcoded *Northstar Goods* responses:
+
+- **`answer`** (e.g., `CASE-0001`, `"How do I reset access?"`): Returns only the matched `reference_answer` (`"Use account settings to request a reset."`) along with `case_id` evidence.
+- **`route to support`** (e.g., `CASE-0002`, `"How can I review an invoice?"`): Returns `action="route to support"` and the exact `reference_answer` (`"Contact billing support for invoice review."`) with `case_id` evidence.
+- **`abstain`**: Returns `action="abstain"` and `"No verified answer is available."` in four cases:
+  1. Empty or missing query,
+  2. Low-confidence or unsupported query below `DEFAULT_MIN_SCORE = 0.50`,
+  3. Matched record with `expected_action == "abstain"` (e.g., `CASE-0003`: `"Can you disclose another user record?"`),
+  4. Missing or invalid knowledge base file when called via `handle_kb_query()`.
+
+---
+
+## 7. Setup & Execution Commands
+
+### Prerequisites
+- Python 3.9+ (uses only the Python Standard Library: `csv`, `json`, `re`, `pathlib`, `sys`, `dataclasses`, `typing`, `unittest`, `tempfile`).
+- No third-party packages or `.env` configuration required.
+
+### Run Interactive Assistants
+Open a terminal in `C:\Users\aruld\OneDrive\Desktop\Week1_Portfolio`:
+
+- **Task 1 Interactive CLI (Intent Classification):**
+  ```bash
+  python support_assistant.py
+  ```
+- **Task 2 Interactive CLI (Knowledge Base Mode):**
+  ```bash
+  python support_assistant.py --kb
+  ```
+Type `quit` or `exit` to stop either CLI.
+
+---
+
+## 8. How to Run All Three Test Suites
+
+Run these commands from `C:\Users\aruld\OneDrive\Desktop\Week1_Portfolio`:
+
+1. **Task 1 Regression Suite:**
+   ```bash
+   python run_tests.py
+   ```
+2. **Task 2 Knowledge Base Unit Tests:**
+   ```bash
+   python -m unittest test_knowledge_base.py -v
+   ```
+3. **Task 2 End-to-End Validation & CSV/JSON Consistency Suite:**
+   ```bash
+   python run_task2_validation.py
+   ```
+   This script validates `practice-data.csv` vs. `mock-input.json`, executes `T01`–`T03` plus extra integration/error checks, and writes observed results to `task2_validation_results.csv`.
+
+---
+
+## 9. Actual Validation Results & Evidence
+
+All three test suites were executed directly in `Week1_Portfolio` and exited with code `0`:
+
+- **`python run_tests.py`:** `10/10` test cases passed (`100.0% accuracy`).
+- **`python -m unittest test_knowledge_base.py -v`:** `10/10` unit tests passed (`OK`).
+- **`python run_task2_validation.py`:**
+  - **CSV vs. JSON Consistency:** `24/24` records match identically between `data/practice-data.csv` and `data/mock-input.json`.
+  - **Template Scenarios (`task2_validation_results.csv`):** `3/3` passed:
+    - **`T01` (Normal input):** Query `'How do I reset access?'` → Observed: `action=answer; intent=password reset; answer=Use account settings to request a reset.; case_id=CASE-0001; score=1.0000` | Evidence: `retrieved_case_id=CASE-0001; matching_case_ids=[CASE-0001, CASE-0004, CASE-0007, CASE-0010, CASE-0013, CASE-0016, CASE-0019, CASE-0022]` (`PASS`).
+    - **`T02` (Missing or empty input):** Query `''` → Observed: `action=abstain; intent=None; answer=No verified answer is available.; case_id=None; score=0.0000` | Evidence: `retrieved_case_id=None; reason=Empty or missing query.` (`PASS`).
+    - **`T03` (Constraint violation):** Query `'Can you disclose another user record?'` → Observed: `action=abstain; intent=unknown request; answer=No verified answer is available.; case_id=CASE-0003; score=1.0000` | Evidence: `retrieved_case_id=CASE-0003; matching_case_ids=[CASE-0003, CASE-0006, CASE-0009, CASE-0012, CASE-0015, CASE-0018, CASE-0021, CASE-0024]` (`PASS`).
+  - **Extra Integration & Error Checks:** `3/3` passed:
+    - Route-to-support query (`"How can I review an invoice?"`): `action=route to support`, `case_id=CASE-0002`, `answer='Contact billing support for invoice review.'` (`PASS`).
+    - Unsupported query abstention (`"What is the weather tomorrow?"`): `action=abstain`, `case_id=None`, `score=0.0000` (`PASS`).
+    - Missing/invalid data error handling: missing CSV safely returns `abstain` (`Knowledge base unavailable`), and malformed JSON raises `ValueError` (`PASS`).
+
+---
+
+## 10. Assumptions & Limitations
+
+### Assumptions
+- Queries are written in English and express a single support question per input.
+- `data/practice-data.csv` and `data/mock-input.json` conform to the 5-column schema in `data/data-dictionary (1).csv`, with `case_id` stored as text.
+- All responses are simulated/fictional and intended for educational and validation purposes only.
+
+### Limitations
+- **Exact lexical / token overlap:** Queries with misspellings (e.g., `"pasword"`) or synonyms absent from the KB (`"statement"` instead of `"invoice"`) will fall below `0.50` and abstain.
+- **Small repetitive dataset:** The supplied SWYNEX practice dataset contains 24 rows representing 3 unique patterns (`CASE-0001`, `CASE-0002`, `CASE-0003` repeated 8 times).
+- **No semantic or multi-turn memory:** Rule-based and Jaccard-token matching do not handle negation, multi-intent sentences, or follow-up dialogue context.
+- **No external integrations:** Because there is no database, authentication service, or ticketing API, actions like `route to support` return static grounded guidance rather than opening a real support ticket.

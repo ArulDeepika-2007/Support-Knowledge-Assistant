@@ -11,6 +11,19 @@ connect to any external APIs or real customer databases.
 """
 
 import re
+import sys
+from pathlib import Path
+from typing import Optional
+
+from knowledge_base import (
+    ABSTAIN_ANSWER,
+    DEFAULT_KB_PATH,
+    DEFAULT_MIN_SCORE,
+    GroundedResponse,
+    KnowledgeRecord,
+    answer_query,
+    load_knowledge_base,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -302,5 +315,88 @@ def run_interactive_cli() -> None:
         print("-" * 60)
 
 
+def handle_kb_query(
+    query: object,
+    kb_path: Path = DEFAULT_KB_PATH,
+    records: Optional[list[KnowledgeRecord]] = None,
+    min_score: float = DEFAULT_MIN_SCORE,
+) -> GroundedResponse:
+    """
+    Task 2 entry point: retrieve evidence from the SWYNEX knowledge base and
+    return a GroundedResponse strictly constrained to matched reference_answer
+    values, or abstain cleanly on empty, unsupported, restricted, or unavailable KB states.
+    """
+    raw_query = query if isinstance(query, str) else ""
+    try:
+        kb_records = records if records is not None else load_knowledge_base(kb_path)
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        return GroundedResponse(
+            query=raw_query,
+            action="abstain",
+            answer=ABSTAIN_ANSWER,
+            score=0.0,
+            case_id=None,
+            matching_case_ids=(),
+            intent=None,
+            matched_question=None,
+            reference_answer=None,
+            expected_action=None,
+            reason=f"Knowledge base unavailable: {exc}",
+        )
+
+    return answer_query(raw_query, records=kb_records, min_score=min_score)
+
+
+def format_kb_response(result: GroundedResponse) -> str:
+    """Format a GroundedResponse for human-readable terminal display."""
+    evidence_id = result.case_id if result.case_id else "None"
+    lines = [
+        f"Action: {result.action}",
+        f"Answer: {result.answer}",
+        f"Evidence Case ID: {evidence_id} (score={result.score:.4f})",
+    ]
+    if result.matched_question:
+        lines.append(f"Matched Record Question: {result.matched_question}")
+    if result.matching_case_ids:
+        lines.append(f"Matching Case IDs: {', '.join(result.matching_case_ids)}")
+    lines.append(f"Reason: {result.reason}")
+    return "\n".join(lines)
+
+
+def run_kb_interactive_cli(kb_path: Path = DEFAULT_KB_PATH) -> None:
+    """
+    Start an interactive command-line loop backed by the Task 2 knowledge base.
+    """
+    print("=" * 60)
+    print("Support Knowledge Assistant (Task 2 - Knowledge Base Mode)")
+    print("=" * 60)
+    print("Ask a question grounded in the knowledge base, or type 'quit' / 'exit'.\n")
+
+    try:
+        kb_records = load_knowledge_base(kb_path)
+    except (FileNotFoundError, ValueError, OSError) as exc:
+        print(f"Error loading knowledge base: {exc}")
+        return
+
+    while True:
+        try:
+            user_query = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nExiting Support Knowledge Assistant. Goodbye!")
+            break
+
+        if user_query.lower() in {"quit", "exit", "q"}:
+            print("Exiting Support Knowledge Assistant. Goodbye!")
+            break
+
+        result = handle_kb_query(user_query, records=kb_records)
+        print()
+        print(format_kb_response(result))
+        print("-" * 60)
+
+
 if __name__ == "__main__":
-    run_interactive_cli()
+    if "--kb" in sys.argv[1:]:
+        run_kb_interactive_cli()
+    else:
+        run_interactive_cli()
