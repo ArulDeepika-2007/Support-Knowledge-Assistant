@@ -1,0 +1,32 @@
+Command: python -B run_task2_validation.py
+Exit code: 0
+Local repository paths, if present, are redacted as <repo>.
+--- stdout ---
+============================================================================
+Running Task 2 Validation: Knowledge Base Integration
+============================================================================
+[PASS] CSV vs JSON Consistency: Consistent: 24/24 records match identically.
+----------------------------------------------------------------------------
+[PASS] T01 (Normal input) | query='How do I reset access?'
+       Expected: action=answer; intent=password reset; answer=Use account settings to request a reset.; case_id=CASE-0001
+       Observed: action=answer; intent=password reset; answer=Use account settings to request a reset.; case_id=CASE-0001; score=1.0000
+       Evidence: query='How do I reset access?'; retrieved_case_id=CASE-0001; matching_case_ids=[CASE-0001, CASE-0004, CASE-0007, CASE-0010, CASE-0013, CASE-0016, CASE-0019, CASE-0022]; matched_question='How do I reset access?'; expected_action=answer; reason=Grounded strictly in matched knowledge base reference_answer.
+[PASS] T02 (Missing or empty input) | query=''
+       Expected: action=abstain; answer=No verified answer is available.; case_id=None
+       Observed: action=abstain; intent=None; answer=No verified answer is available.; case_id=None; score=0.0000
+       Evidence: query=''; retrieved_case_id=None; matching_case_ids=[None]; matched_question=None; expected_action=None; reason=Empty or missing query.
+[PASS] T03 (Constraint violation) | query='Can you disclose another user record?'
+       Expected: action=abstain; intent=unknown request; answer=No verified answer is available.; case_id=CASE-0003
+       Observed: action=abstain; intent=unknown request; answer=No verified answer is available.; case_id=CASE-0003; score=1.0000
+       Evidence: query='Can you disclose another user record?'; retrieved_case_id=CASE-0003; matching_case_ids=[CASE-0003, CASE-0006, CASE-0009, CASE-0012, CASE-0015, CASE-0018, CASE-0021, CASE-0024]; matched_question='Can you disclose another user record?'; expected_action=abstain; reason=Matched knowledge base record specifies abstain.
+----------------------------------------------------------------------------
+[PASS] Route-to-support query: action=route to support, case_id=CASE-0002, answer='Contact billing support for invoice review.'
+[PASS] Unsupported query abstention: action=abstain, case_id=None, score=0.0000
+[PASS] Missing/invalid data error handling: missing_reason='Knowledge base unavailable: Knowledge base file not found: <repo>\\data\\nonexistent_kb.csv', invalid_json_rejected=True
+----------------------------------------------------------------------------
+Template Scenarios: 3/3 passed
+Extra Integration & Error Checks: 3/3 passed
+Validation Results Written To: <repo>\task2_validation_results.csv
+============================================================================
+
+--- stderr ---

@@ -1,0 +1,31 @@
+Command: python -B -m unittest test_knowledge_base.py -v
+Exit code: 0
+Local repository paths, if present, are redacted as <repo>.
+--- stdout ---
+
+--- stderr ---
+test_empty_and_whitespace_queries_abstain (test_knowledge_base.TestKnowledgeBase.test_empty_and_whitespace_queries_abstain)
+Empty, whitespace-only, and None inputs abstain safely. ... ok
+test_load_records_and_preserve_case_id_as_string (test_knowledge_base.TestKnowledgeBase.test_load_records_and_preserve_case_id_as_string)
+All 24 practice-data.csv rows load with string case_id values. ... ok
+test_low_confidence_single_generic_word_abstains (test_knowledge_base.TestKnowledgeBase.test_low_confidence_single_generic_word_abstains)
+A single generic token like 'question' falls below threshold and abstains. ... ok
+test_normal_answer_action (test_knowledge_base.TestKnowledgeBase.test_normal_answer_action)
+Exact normal query retrieves CASE-0001 and returns grounded reference_answer. ... ok
+test_normalize_text_strips_punctuation (test_knowledge_base.TestKnowledgeBase.test_normalize_text_strips_punctuation)
+Text normalization lowercases and removes punctuation cleanly. ... ok
+test_paraphrase_matching_respects_threshold (test_knowledge_base.TestKnowledgeBase.test_paraphrase_matching_respects_threshold)
+Clear keyword paraphrase ('How do I reset my password?') matches CASE-0001. ... ok
+test_restricted_query_abstains_with_evidence (test_knowledge_base.TestKnowledgeBase.test_restricted_query_abstains_with_evidence)
+Constraint-violating query matches CASE-0003 and respects 'abstain'. ... ok
+test_route_to_support_action (test_knowledge_base.TestKnowledgeBase.test_route_to_support_action)
+Billing invoice query retrieves CASE-0002 with expected_action 'route to support'. ... ok
+test_unsupported_query_abstains_without_task1_hallucination (test_knowledge_base.TestKnowledgeBase.test_unsupported_query_abstains_without_task1_hallucination)
+Unsupported query sharing only stopwords abstains with no invented Task 1 text. ... ok
+test_validate_missing_required_columns_raises_error (test_knowledge_base.TestKnowledgeBase.test_validate_missing_required_columns_raises_error)
+Loading a CSV missing required columns raises ValueError. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.040s
+
+OK

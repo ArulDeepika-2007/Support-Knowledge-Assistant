@@ -117,7 +117,7 @@ Executed via `python run_tests.py` against `test_cases.csv` (`T01`–`T10`):
 - No third-party packages or `.env` configuration required.
 
 ### Run Interactive Assistants
-Open a terminal in `C:\Users\aruld\OneDrive\Desktop\Week1_Portfolio`:
+Open a terminal in the repository root folder:
 
 - **Task 1 Interactive CLI (Intent Classification):**
   ```bash
@@ -133,7 +133,7 @@ Type `quit` or `exit` to stop either CLI.
 
 ## 8. How to Run All Three Test Suites
 
-Run these commands from `C:\Users\aruld\OneDrive\Desktop\Week1_Portfolio`:
+Run these commands from the repository root folder:
 
 1. **Task 1 Regression Suite:**
    ```bash
@@ -182,3 +182,31 @@ All three test suites were executed directly in `Week1_Portfolio` and exited wit
 - **Small repetitive dataset:** The supplied SWYNEX practice dataset contains 24 rows representing 3 unique patterns (`CASE-0001`, `CASE-0002`, `CASE-0003` repeated 8 times).
 - **No semantic or multi-turn memory:** Rule-based and Jaccard-token matching do not handle negation, multi-intent sentences, or follow-up dialogue context.
 - **No external integrations:** Because there is no database, authentication service, or ticketing API, actions like `route to support` return static grounded guidance rather than opening a real support ticket.
+
+
+## Task 2 evidence and combined validation
+
+The repository retains its existing Task 1 CLI and Task 2 `--kb` mode. The
+local knowledge base in `data/practice-data.csv` is the runtime source. The
+supplied mock JSON is used for validation only. The Task 2 intent matrix is
+in `task2_intent_matrix.md`.
+
+From the repository root, run
+
+```powershell
+python run_all_validation.py
+```
+
+This runs the Task 1 regression suite, Task 2 unit tests and the template
+validator. It also checks each supplied mock record against the repository's
+retriever. Logs and per-record observations are written to `task2_evidence/`.
+The template validator regenerates `task2_validation_results.csv`. These
+outputs are overwritten on rerun. A nonzero exit indicates failure.
+
+The supplied practice and mock files repeat three distinct questions across
+24 records. Results do not measure generalization to unseen questions.
+Task 2 uses lexical similarity and the retrieved reference answer. Routing
+returns guidance without contacting a support team. Task 1 responses remain
+available in the default CLI.
+
+Published validation logs replace local repository paths with `<repo>` for portability. Test outcomes and other output are retained.
