@@ -333,3 +333,30 @@ This project uses only simulated data. No real customer records, passwords, API 
 The Support Knowledge Assistant demonstrates a basic intent classification workflow for customer support queries. It identifies predefined support categories, generates corresponding responses, and validates its behavior using automated test cases.
 
 The project successfully completed all 10 synthetic validation cases with 100.0% observed accuracy.
+
+
+## Task 3 — Evaluate grounded responses
+
+Task 3 reuses the existing Task 2 retriever and supplied synthetic records.
+The separate working copy is task3_data/practice-data.csv. The matching mock
+input, dictionary and validation template remain in data/.
+
+From the repository root, run
+
+    python task3_evaluate.py
+    python -m unittest test_task3_evaluation.py -v
+    python run_all_validation.py
+
+The first command writes task3_evidence/evaluation.csv, held_out_results.json
+and validation_results.md. The combined Task 1/2 runner regenerates its existing
+evidence and results. Task 3's grouped holdout excludes all duplicate questions
+from each reference set. Evaluation failures are reported as measured outcomes;
+the evaluator exits nonzero for failed template validation or invalid inputs.
+Full-reference T01–T03 validation checks the existing Task 2 behavior. The
+grouped held-out evaluation is reported separately and removes each
+question group from the reference set. Its summary distinguishes safe
+abstentions, evidence-supported answers or routes, and unsupported
+responses. The evidence also includes a breakdown by distinct question.
+
+See task3_evidence/assumptions_and_limitations.md for the scoring rules and
+limitations. The 24 rows represent three distinct questions.
