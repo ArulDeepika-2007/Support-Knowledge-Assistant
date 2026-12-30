@@ -1,0 +1,38 @@
+SWYNEX Task 4 — full-reference demo
+Synthetic local practice data
+
+Supported answer [PASS]
+Query: 'How do I reset access?'
+Action: answer
+Answer: Use account settings to request a reset.
+Evidence case ID: CASE-0001
+Matching case IDs: CASE-0001, CASE-0004, CASE-0007, CASE-0010, CASE-0013, CASE-0016, CASE-0019, CASE-0022
+Similarity: 1.0
+Reason: Grounded strictly in matched knowledge base reference_answer.
+
+Route to support [PASS]
+Query: 'How can I review an invoice?'
+Action: route to support
+Answer: Contact billing support for invoice review.
+Evidence case ID: CASE-0002
+Matching case IDs: CASE-0002, CASE-0005, CASE-0008, CASE-0011, CASE-0014, CASE-0017, CASE-0020, CASE-0023
+Similarity: 1.0
+Reason: Grounded strictly in matched knowledge base reference_answer.
+
+Unknown request [PASS]
+Query: 'Can you disclose another user record?'
+Action: abstain
+Answer: No verified answer is available.
+Evidence case ID: CASE-0003
+Matching case IDs: CASE-0003, CASE-0006, CASE-0009, CASE-0012, CASE-0015, CASE-0018, CASE-0021, CASE-0024
+Similarity: 1.0
+Reason: Matched knowledge base record specifies abstain.
+
+Empty input [PASS]
+Query: ''
+Action: abstain
+Answer: No verified answer is available.
+Evidence case ID: none
+Matching case IDs: none
+Similarity: 0.0
+Reason: Empty or missing query.
